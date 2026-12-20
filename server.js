@@ -65,7 +65,7 @@ const randCode = () => crypto.randomBytes(3).toString("hex").toUpperCase();
 const pub = room => ({
   code: room.code, players: room.players, board: room.board, mapId: room.mapId,
   owners: room.owners, current: room.current, started: room.started,
-  log: room.log.slice(-30), pending: room.pending, winner: room.winner
+  log: room.log.slice(-30), pending: room.pending, winner: room.winner, lastDice: room.lastDice || null
 });
 function log(room, msg) { room.log.push(msg); if(room.log.length>80) room.log.shift(); }
 function broadcast(room) { io.to(room.code).emit("state", pub(room)); }
@@ -124,19 +124,19 @@ function resolveSquare(room,p){
   } else if(sq.type==="start") p.cash+=200;
 }
 io.on("connection", socket=>{
-  socket.on("createRoom", ({name,mapId}, cb)=>{
+  socket.on("createRoom", ({name,mapId,token,color}, cb)=>{
     const code=randCode();
     const selectedMap = BOARDS[mapId] ? mapId : "uzbekistan";
-    const room={code,mapId:selectedMap,board:BOARDS[selectedMap],players:[{id:socket.id,name:(name||"O‘yinchi 1").slice(0,18),cash:START_CASH,pos:0,color:"#6d5dfc",bankrupt:false,inJail:false,connected:true}],owners:Array(40).fill(undefined),current:0,started:false,log:[],pending:null,winner:null};
+    const room={code,mapId:selectedMap,board:BOARDS[selectedMap],players:[{id:socket.id,name:(name||"O‘yinchi 1").slice(0,18),cash:START_CASH,pos:0,color:/^#[0-9a-fA-F]{6}$/.test(color||"")?color:"#7868ff",token:["dog","hat","car","ship","boot","wheel","thimble","iron"].includes(token)?token:"dog",bankrupt:false,inJail:false,connected:true}],owners:Array(40).fill(undefined),current:0,started:false,log:[],pending:null,winner:null};
     rooms.set(code,room);socket.join(code);cb({ok:true,code,state:pub(room)});
   });
-  socket.on("joinRoom", ({code,name}, cb)=>{
+  socket.on("joinRoom", ({code,name,token,color}, cb)=>{
     const room=rooms.get((code||"").toUpperCase());
     if(!room)return cb({ok:false,error:"Xona topilmadi."});
     if(room.started)return cb({ok:false,error:"O‘yin boshlangan."});
     if(room.players.length>=MAX_PLAYERS)return cb({ok:false,error:"Xona to‘la."});
     const colors=["#20b8a6","#f59e0b","#ef5b75","#3987e8"];
-    room.players.push({id:socket.id,name:(name||`O‘yinchi ${room.players.length+1}`).slice(0,18),cash:START_CASH,pos:0,color:colors[room.players.length%4],bankrupt:false,inJail:false});
+    room.players.push({id:socket.id,name:(name||`O‘yinchi ${room.players.length+1}`).slice(0,18),cash:START_CASH,pos:0,color:/^#[0-9a-fA-F]{6}$/.test(color||"")?color:colors[room.players.length%4],token:["dog","hat","car","ship","boot","wheel","thimble","iron"].includes(token)?token:"dog",bankrupt:false,inJail:false,connected:true});
     socket.join(room.code);log(room,`${room.players.at(-1).name} xonaga qo‘shildi.`);
     broadcast(room);cb({ok:true,code:room.code,state:pub(room)});
   });
@@ -150,11 +150,11 @@ io.on("connection", socket=>{
     const room=rooms.get(code),p=room&&room.players[room.current];
     if(!room||!room.started||!p||p.id!==socket.id||room.pending||room.winner||p.bankrupt)return;
     if(p.inJail){p.jailTurns++;if(p.jailTurns<3){log(room,`${p.name} qamoqda. Navbat o‘tkazildi.`);nextTurn(room);broadcast(room);return;}p.inJail=false;log(room,`${p.name} qamoqdan chiqdi.`);}
-    const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),steps=a+b;
-    room.lastRoll=steps;const old=p.pos;p.pos=(p.pos+steps)%40;
+    const a=crypto.randomInt(1,7),b=crypto.randomInt(1,7),steps=a+b;
+    room.lastDice=[a,b];room.lastRoll=steps;const old=p.pos;p.pos=(p.pos+steps)%40;
     if(p.pos<old){p.cash+=200;log(room,`${p.name} START dan o‘tdi: +200.`);}
     log(room,`${p.name} ${a}+${b}=${steps} tashladi.`);
-    resolveSquare(room,p);broadcast(room);
+    resolveSquare(room,p);if(!room.pending)nextTurn(room);broadcast(room);
   });
   socket.on("buy",({code},cb)=>{
     const room=rooms.get(code),q=room&&room.pending,p=room&&player(room,socket.id);

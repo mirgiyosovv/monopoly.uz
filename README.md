@@ -1,32 +1,29 @@
-# MONOPOLY UZ — Multiplayer Foundation (Phase 1)
+# MONOPOLY UZ — Online Multiplayer Beta
 
-## Selectable boards
-- O‘zbekiston xaritasi
-- Klassik Monopoly xaritasi
+## Deployment
+This is a Node.js + Express + Socket.IO application intended for Render (or another Node.js host with WebSocket support).
 
-The selected board is stored in the server room and shared with every player.
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check: `/health`
 
-## Run
-Requires Node.js 18+.
-```bash
-npm install
-npm start
-```
-Open http://localhost:3000 in multiple browser windows. For internet play, deploy to a Node.js host with WebSocket support and share the URL and room code.
+The repository includes `render.yaml` for Blueprint deployment. GitHub stores the source; Render runs the live multiplayer server.
 
-## Online beta
-- 2–4 player rooms with 6-character join code
-- Host-controlled start
-- Server-authoritative dice, movement, buying, rent and turns
-- Two selectable board/property sets
-- Shared activity log and responsive interface
-- $1,500 start cash and $200 START pass bonus
+## Current features
+- Online rooms for 2–4 players with a six-character room code
+- Server-authoritative dice, turns, property purchases and rent
+- Uzbekistan and classic Monopoly-style property boards
+- Player-selected classic metal token pieces and player colors
+- Animated banker assistant and animated dice presentation
+- Property ownership color markers
+- Centered property purchase deed modal
+- Day/night appearance toggle and three color palettes
+- Responsive board and player panels
 
-## Still to implement
-- Unified Local / Online mode selector and integration with the full local HTML demo
-- Houses/hotels, auctions, trades, mortgages, doubles and complete jail/card rules
-- Secure reconnect tokens and room persistence
-- Automated rule tests and anti-cheat hardening
-- Full board art, character tokens and 3D assets in online client
+## Next development
+- Integrate the complete local demo rules and full Chance/Community Chest decks
+- House/hotel building, auctions, trading, mortgages and complete jail rules
+- Reconnection tokens and persistent rooms
+- Automated multiplayer/rules tests and server-side anti-cheat hardening
 
-Independent fan project; not affiliated with or endorsed by Hasbro.
+Independent fan project; not affiliated with or endorsed by Hasbro. Monopoly and related game elements are trademarks of their respective owner. Use licensed or original assets for public commercial release.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONOPOLY UZ — Friends Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar"><div class="brand"><div class="brand-mark">M</div><div><b>MONOPOLY <span>UZ</span></b><small>FRIENDS EDITION</small></div></div><div class="top-right"><span class="online-dot"></span><span>ONLINE GAME</span><button class="help-btn" id="rulesBtn">Qoidalar</button></div></header>
+  <main>
+    <section id="lobby" class="lobby">
+      <div class="hero"><div class="eyebrow">STRATEGIYA · MULK · RAQOBAT</div><h1>Do‘stlaring bilan<br><em>imperiya qur.</em></h1><p>O‘z shahringni qur, mulklarni sotib ol va raqiblaringni bankrot qil. Barchasi bepul.</p><div class="hero-stats"><span>♟ 2–4 o‘yinchi</span><span>◉ Real-time</span><span>◇ Bepul</span></div></div>
+      <div class="lobby-card"><div class="card-tabs"><span class="active">YANGI O‘YIN</span><span>ONLAYN XONA</span></div>
+        <label>ISMI</label><input id="playerName" maxlength="18" placeholder="Ismingni kiriting" value="Abdurahmon">
+        <label>XARITA</label><select id="mapChoice"><option value="uzbekistan">O‘zbekiston xaritasi</option><option value="classic">Klassik Monopoly xaritasi</option></select><button class="primary" id="createBtn">＋ Online xona yaratish</button>
+        <div class="or"><span>YOKI</span></div>
+        <label>XONA KODI</label><div class="join-row"><input id="roomCode" maxlength="6" placeholder="ABC123"><button class="secondary" id="joinBtn">Qo‘shilish →</button></div>
+        <div id="lobbyError" class="error"></div>
+        <div class="fineprint">Xona yaratgan odam o‘yin boshlovchisi bo‘ladi. Do‘stlaringga xona kodini yubor.</div>
+      </div>
+    </section>
+    <section id="room" class="room hidden">
+      <div class="room-head"><div><div class="eyebrow">PRIVATE ROOM</div><h2>Xona <strong id="roomCodeLabel">------</strong></h2></div><button class="secondary small" id="copyBtn">▣ Kodni nusxalash</button></div>
+      <div class="room-layout"><div class="players-panel"><h3>O‘YINCHILAR <span id="playerCount">0/4</span></h3><div id="playersList"></div><div id="hostControls"><button class="primary" id="startBtn">O‘yinni boshlash →</button></div><p class="muted">Kamida 2 o‘yinchi kerak.</p></div>
+      <div class="waiting-panel"><div class="waiting-icon">♜</div><h3>Do‘stlaringni kutyapmiz</h3><p>Quyidagi kodni ularga yubor:</p><div class="big-code" id="bigCode">------</div><p class="muted">Ular havolani ochib, xona kodini kiritishlari mumkin.</p></div></div>
+    </section>
+    <section id="game" class="game hidden">
+      <div class="game-head"><div><div class="eyebrow">LIVE MATCH</div><h2>MONOPOLY <span>UZ</span></h2></div><div class="game-meta"><span class="room-pill" id="gameRoomCode">ROOM</span><span class="turn-pill" id="turnLabel">Navbat</span></div></div>
+      <div class="game-layout">
+        <div class="board-wrap"><div id="board" class="board"></div><div class="board-center"><div class="center-logo">MONOPOLY <b>UZ</b></div><div class="center-sub" id="boardSignature">MIRGIYOSOV.A</div><div id="diceDisplay" class="dice-display">⚄ <span>⚄</span></div><div id="centerStatus">O‘yin boshlanishini kuting</div></div></div>
+        <aside class="side-panel">
+          <div class="turn-card"><div class="eyebrow">HOZIRGI NAVBAT</div><div id="currentPlayer" class="current-player">—</div><div id="currentCash" class="cash-value">0 UZS</div><button id="rollBtn" class="roll-btn">🎲 ZAR TASHLASH</button><div id="actionArea"></div></div>
+          <div class="players-mini"><h3>O‘YINCHILAR</h3><div id="gamePlayers"></div></div>
+          <div class="log-panel"><h3>O‘YIN TARIXI</h3><div id="gameLog"></div></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer>MONOPOLY UZ <span>•</span> FRIENDS EDITION <span>•</span> BETA 1.0</footer>
+</div>
+<div id="toast" class="toast"></div>
+<div id="rulesModal" class="modal hidden"><div class="modal-card"><button id="closeRules" class="close">×</button><div class="eyebrow">QISQA QO‘LLANMA</div><h2>Qanday o‘ynaladi?</h2><ol><li>Har bir o‘yinchi 1 500 pul bilan boshlaydi.</li><li>Navbating kelganda zar tashla va katak bo‘ylab yur.</li><li>Bo‘sh mulkka tushsang, uni sotib olishing mumkin.</li><li>Raqib mulkiga tushsang, ijara to‘laysan.</li><li>START dan o‘tganingda 200 bonus olasan.</li><li>Puli tugagan o‘yinchi bankrot bo‘ladi. Oxirgi qolgan o‘yinchi g‘olib!</li></ol><p class="muted">Beta versiyada uy-mehmonxona qurish, garov va savdo hali mavjud emas.</p></div></div>
+<script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
+</body></html>
